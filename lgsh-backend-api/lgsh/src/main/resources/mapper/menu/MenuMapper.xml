@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.lgsh.credit.menu.mapper.MenuMapper">
+
+    <resultMap id="menuItemMap" type="com.lgsh.credit.menu.dto.MenuDTO$MenuItem">
+        <result property="menuId" column="MENU_ID"/>
+        <result property="menuNm" column="MENU_NM"/>
+        <result property="menuLevel" column="MENU_LEVEL"/>
+        <result property="parentMenuId" column="PARENT_MENU_ID"/>
+        <result property="menuUrl" column="MENU_URL"/>
+        <result property="menuIcon" column="MENU_ICON"/>
+        <result property="sortOrder" column="SORT_ORDER"/>
+    </resultMap>
+
+    <resultMap id="menuPermissionMap" type="com.lgsh.credit.menu.dto.MenuDTO$MenuPermission">
+        <result property="menuId" column="MENU_ID"/>
+        <result property="canRead" column="CAN_READ"/>
+        <result property="canWrite" column="CAN_WRITE"/>
+        <result property="canDelete" column="CAN_DELETE"/>
+        <result property="exportYn" column="EXPORT_YN"/>
+    </resultMap>
+
+    <select id="selectMenusByRole" parameterType="String" resultMap="menuItemMap">
+        SELECT
+            M.MENU_ID,
+            M.MENU_NM,
+            M.MENU_LEVEL,
+            M.PARENT_MENU_ID,
+            M.MENU_URL,
+            M.MENU_ICON,
+            M.SORT_ORDER
+        FROM TB_SYS_MENU M
+        INNER JOIN TB_SYS_ROLE_MENU RM ON M.MENU_ID = RM.MENU_ID
+        WHERE RM.ROLE_ID = #{roleId}
+          AND RM.CAN_READ = 'Y'
+          AND RM.USE_YN = 'Y'
+          AND M.USE_YN = 'Y'
+        ORDER BY M.MENU_LEVEL, M.SORT_ORDER, M.MENU_ID
+    </select>
+
+    <select id="selectMenuPermissionsByRole" parameterType="String" resultMap="menuPermissionMap">
+        SELECT
+            RM.MENU_ID,
+            CASE WHEN RM.CAN_READ = 'Y' THEN 1 ELSE 0 END AS CAN_READ,
+            CASE WHEN RM.CAN_WRITE = 'Y' THEN 1 ELSE 0 END AS CAN_WRITE,
+            CASE WHEN RM.CAN_DELETE = 'Y' THEN 1 ELSE 0 END AS CAN_DELETE,
+            CASE WHEN RM.EXPORT_YN = 'Y' THEN 1 ELSE 0 END AS EXPORT_YN
+        FROM TB_SYS_ROLE_MENU RM
+        WHERE RM.ROLE_ID = #{roleId}
+          AND RM.USE_YN = 'Y'
+    </select>
+
+    <select id="selectAllMenus" resultMap="menuItemMap">
+        SELECT
+            MENU_ID,
+            MENU_NM,
+            MENU_LEVEL,
+            PARENT_MENU_ID,
+            MENU_URL,
+            MENU_ICON,
+            SORT_ORDER
+        FROM TB_SYS_MENU
+        WHERE USE_YN = 'Y'
+        ORDER BY MENU_LEVEL, SORT_ORDER, MENU_ID
+    </select>
+
+    <select id="selectMenuById" parameterType="String" resultMap="menuItemMap">
+        SELECT
+            MENU_ID,
+            MENU_NM,
+            MENU_LEVEL,
+            PARENT_MENU_ID,
+            MENU_URL,
+            MENU_ICON,
+            SORT_ORDER
+        FROM TB_SYS_MENU
+        WHERE MENU_ID = #{menuId}
+          AND USE_YN = 'Y'
+    </select>
+
+    <insert id="insertMenu" parameterType="com.lgsh.credit.menu.dto.MenuDTO$MenuRequest">
+        INSERT INTO TB_SYS_MENU (
+            MENU_ID, MENU_NM, MENU_LEVEL, PARENT_MENU_ID,
+            MENU_URL, MENU_ICON, MENU_DESC, SORT_ORDER,
+            USE_YN, REG_USER_ID, REG_DT, UPD_USER_ID, UPD_DT
+        ) VALUES (
+            #{menuId}, #{menuNm}, #{menuLevel}, #{parentMenuId},
+            #{menuUrl}, #{menuIcon}, #{menuDesc}, #{sortOrder},
+            NVL(#{useYn}, 'Y'), 'SYSTEM', SYSDATE, 'SYSTEM', SYSDATE
+        )
+    </insert>
+
+    <update id="updateMenu" parameterType="com.lgsh.credit.menu.dto.MenuDTO$MenuRequest">
+        UPDATE TB_SYS_MENU
+        SET
+            MENU_NM = #{menuNm},
+            MENU_LEVEL = #{menuLevel},
+            PARENT_MENU_ID = #{parentMenuId},
+            MENU_URL = #{menuUrl},
+            MENU_ICON = #{menuIcon},
+            MENU_DESC = #{menuDesc},
+            SORT_ORDER = #{sortOrder},
+            USE_YN = NVL(#{useYn}, USE_YN),
+            UPD_USER_ID = 'SYSTEM',
+            UPD_DT = SYSDATE
+        WHERE MENU_ID = #{menuId}
+    </update>
+
+    <update id="deleteMenu" parameterType="String">
+        UPDATE TB_SYS_MENU
+        SET USE_YN = 'N',
+            UPD_USER_ID = 'SYSTEM',
+            UPD_DT = SYSDATE
+        WHERE MENU_ID = #{menuId}
+    </update>
+
+    <select id="countChildMenus" parameterType="String" resultType="int">
+        SELECT COUNT(*)
+        FROM TB_SYS_MENU
+        WHERE PARENT_MENU_ID = #{menuId}
+          AND USE_YN = 'Y'
+    </select>
+
+</mapper>

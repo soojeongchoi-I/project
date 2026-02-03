@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.lgsh.global.security.log.mapper.SecurityLogMapper">
+
+    <!-- ==================== TB_SYS_ACCESS_LOG (접속 로그) ==================== -->
+
+    <insert id="insertAccessLog" parameterType="com.lgsh.global.security.log.vo.AccessLogVO">
+        INSERT INTO TB_SYS_ACCESS_LOG (
+            LOG_SEQ, USER_ID, ACCESS_DT, ACCESS_IP, REQUEST_URL,
+            REQUEST_METHOD, RESPONSE_STATUS, PROCESSING_TIME, USER_AGENT,
+            REG_USER_ID, REG_DT, UPD_USER_ID, UPD_DT
+        ) VALUES (
+            SEQ_SYS_ACCESS_LOG.NEXTVAL,
+            #{userId},
+            SYSDATE,
+            #{accessIp},
+            #{requestUrl},
+            #{requestMethod},
+            #{responseStatus},
+            #{processingTime,jdbcType=NUMERIC},
+            #{userAgent},
+            #{regUserId},
+            SYSDATE,
+            #{updUserId},
+            SYSDATE
+        )
+    </insert>
+
+    <select id="selectAccessLogByUserId" resultType="com.lgsh.global.security.log.vo.AccessLogVO">
+        SELECT * FROM (
+            SELECT
+                LOG_SEQ,
+                USER_ID,
+                ACCESS_DT,
+                ACCESS_IP,
+                REQUEST_URL,
+                REQUEST_METHOD,
+                RESPONSE_STATUS,
+                PROCESSING_TIME,
+                USER_AGENT,
+                REG_USER_ID,
+                REG_DT,
+                UPD_USER_ID,
+                UPD_DT
+            FROM TB_SYS_ACCESS_LOG
+            WHERE USER_ID = #{userId}
+            ORDER BY ACCESS_DT DESC
+        ) WHERE ROWNUM &lt;= #{limit}
+    </select>
+
+    <!-- ==================== TB_AUTH_TOKEN (인증 토큰) ==================== -->
+
+    <insert id="insertAuthToken" parameterType="com.lgsh.global.security.log.vo.AuthTokenVO">
+        INSERT INTO TB_AUTH_TOKEN (
+            TOKEN_ID, USER_ID, DEVICE_INFO, EXPIRE_DT,
+            REG_USER_ID, REG_DT, UPD_USER_ID, UPD_DT
+        ) VALUES (
+            #{tokenId},
+            #{userId},
+            #{deviceInfo},
+            #{expireDt},
+            #{regUserId},
+            SYSDATE,
+            #{updUserId},
+            SYSDATE
+        )
+    </insert>
+
+    <delete id="deleteAuthToken">
+        DELETE FROM TB_AUTH_TOKEN
+        WHERE TOKEN_ID = #{tokenId}
+    </delete>
+
+    <delete id="deleteAuthTokenByUserId">
+        DELETE FROM TB_AUTH_TOKEN
+        WHERE USER_ID = #{userId}
+    </delete>
+
+    <select id="existsAuthToken" resultType="boolean">
+        SELECT COUNT(1)
+        FROM TB_AUTH_TOKEN
+        WHERE TOKEN_ID = #{tokenId}
+          AND EXPIRE_DT > SYSDATE
+    </select>
+
+    <delete id="deleteExpiredTokens">
+        DELETE FROM TB_AUTH_TOKEN
+        WHERE EXPIRE_DT &lt;= SYSDATE
+    </delete>
+
+    <!-- ==================== TB_DATA_AUDIT_LOG (데이터 감사 로그) ==================== -->
+
+    <insert id="insertAuditLog" parameterType="com.lgsh.global.security.log.vo.DataAuditLogVO">
+        INSERT INTO TB_DATA_AUDIT_LOG (
+            AUDIT_SEQ, TABLE_NM, RECORD_ID, ACTION_TYPE,
+            BEFORE_DATA, AFTER_DATA, CHANGE_USER_ID, CHANGE_DT, CHANGE_IP,
+            REG_USER_ID, REG_DT, UPD_USER_ID, UPD_DT
+        ) VALUES (
+            SEQ_DATA_AUDIT_LOG.NEXTVAL,
+            #{tableNm},
+            #{recordId},
+            #{actionType},
+            #{beforeData},
+            #{afterData},
+            #{changeUserId},
+            SYSDATE,
+            #{changeIp},
+            #{regUserId},
+            SYSDATE,
+            #{updUserId},
+            SYSDATE
+        )
+    </insert>
+
+    <select id="selectAuditLogByTable" resultType="com.lgsh.global.security.log.vo.DataAuditLogVO">
+        SELECT
+            AUDIT_SEQ,
+            TABLE_NM,
+            RECORD_ID,
+            ACTION_TYPE,
+            BEFORE_DATA,
+            AFTER_DATA,
+            CHANGE_USER_ID,
+            CHANGE_DT,
+            CHANGE_IP,
+            REG_USER_ID,
+            REG_DT,
+            UPD_USER_ID,
+            UPD_DT
+        FROM TB_DATA_AUDIT_LOG
+        WHERE TABLE_NM = #{tableNm}
+          AND RECORD_ID = #{recordId}
+        ORDER BY CHANGE_DT DESC
+    </select>
+
+    <!-- ==================== TB_USER_PWD_HIST (비밀번호 변경 이력) ==================== -->
+
+    <insert id="insertPwdHist" parameterType="com.lgsh.global.security.log.vo.UserPwdHistVO">
+        INSERT INTO TB_USER_PWD_HIST (
+            HIST_SEQ, USER_ID, PWD_HASH, CHANGE_REASON,
+            REG_USER_ID, REG_DT, UPD_USER_ID, UPD_DT
+        ) VALUES (
+            SEQ_USER_PWD_HIST.NEXTVAL,
+            #{userId},
+            #{pwdHash},
+            #{changeReason},
+            #{regUserId},
+            SYSDATE,
+            #{updUserId},
+            SYSDATE
+        )
+    </insert>
+
+    <select id="selectRecentPwdHist" resultType="com.lgsh.global.security.log.vo.UserPwdHistVO">
+        SELECT * FROM (
+            SELECT
+                HIST_SEQ,
+                USER_ID,
+                PWD_HASH,
+                CHANGE_REASON,
+                REG_USER_ID,
+                REG_DT,
+                UPD_USER_ID,
+                UPD_DT
+            FROM TB_USER_PWD_HIST
+            WHERE USER_ID = #{userId}
+            ORDER BY REG_DT DESC
+        ) WHERE ROWNUM &lt;= #{limit}
+    </select>
+
+    <!-- ==================== TB_USER_RECENT_VIEW (최근 조회 이력) ==================== -->
+
+    <insert id="upsertRecentView" parameterType="com.lgsh.global.security.log.vo.UserRecentViewVO">
+        MERGE INTO TB_USER_RECENT_VIEW T
+        USING DUAL ON (
+            T.USER_ID = #{userId}
+            AND T.VIEW_TYPE = #{viewType}
+            AND T.TARGET_KEY = #{targetKey}
+        )
+        WHEN MATCHED THEN
+            UPDATE SET
+                TARGET_NM = #{targetNm},
+                VIEW_DT = SYSDATE,
+                UPD_USER_ID = #{updUserId},
+                UPD_DT = SYSDATE
+        WHEN NOT MATCHED THEN
+            INSERT (
+                USER_ID, VIEW_TYPE, TARGET_KEY, TARGET_NM, VIEW_DT,
+                REG_USER_ID, REG_DT, UPD_USER_ID, UPD_DT
+            ) VALUES (
+                #{userId},
+                #{viewType},
+                #{targetKey},
+                #{targetNm},
+                SYSDATE,
+                #{regUserId},
+                SYSDATE,
+                #{updUserId},
+                SYSDATE
+            )
+    </insert>
+
+    <select id="selectRecentViewByUserId" resultType="com.lgsh.global.security.log.vo.UserRecentViewVO">
+        SELECT * FROM (
+            SELECT
+                USER_ID,
+                VIEW_TYPE,
+                TARGET_KEY,
+                TARGET_NM,
+                VIEW_DT,
+                REG_USER_ID,
+                REG_DT,
+                UPD_USER_ID,
+                UPD_DT
+            FROM TB_USER_RECENT_VIEW
+            WHERE USER_ID = #{userId}
+            <if test="viewType != null and viewType != ''">
+                AND VIEW_TYPE = #{viewType}
+            </if>
+            ORDER BY VIEW_DT DESC
+        ) WHERE ROWNUM &lt;= #{limit}
+    </select>
+
+    <delete id="deleteRecentView">
+        DELETE FROM TB_USER_RECENT_VIEW
+        WHERE USER_ID = #{userId}
+          AND VIEW_TYPE = #{viewType}
+          AND TARGET_KEY = #{targetKey}
+    </delete>
+
+    <!-- ==================== TB_USER_LOGIN_HIST (사용자 로그인 이력) ==================== -->
+
+    <insert id="insertLoginHist" parameterType="com.lgsh.global.security.log.vo.UserLoginHistVO">
+        INSERT INTO TB_USER_LOGIN_HIST (
+            LOGIN_SEQ, USER_ID, LOGIN_DT, LOGIN_IP, LOGIN_RESULT,
+            FAIL_REASON, USER_AGENT, SESSION_ID,
+            REG_USER_ID, REG_DT, UPD_USER_ID, UPD_DT
+        ) VALUES (
+            SEQ_USER_LOGIN_HIST.NEXTVAL,
+            #{userId},
+            SYSDATE,
+            #{loginIp},
+            #{loginResult},
+            #{failReason,jdbcType=VARCHAR},
+            #{userAgent,jdbcType=VARCHAR},
+            #{sessionId,jdbcType=VARCHAR},
+            #{regUserId},
+            SYSDATE,
+            #{updUserId},
+            SYSDATE
+        )
+    </insert>
+
+    <select id="selectLoginHistByUserId" resultType="com.lgsh.global.security.log.vo.UserLoginHistVO">
+        SELECT * FROM (
+            SELECT
+                LOGIN_SEQ,
+                USER_ID,
+                LOGIN_DT,
+                LOGIN_IP,
+                LOGIN_RESULT,
+                FAIL_REASON,
+                USER_AGENT,
+                SESSION_ID,
+                REG_USER_ID,
+                REG_DT,
+                UPD_USER_ID,
+                UPD_DT
+            FROM TB_USER_LOGIN_HIST
+            WHERE USER_ID = #{userId}
+            ORDER BY LOGIN_DT DESC
+        ) WHERE ROWNUM &lt;= #{limit}
+    </select>
+
+</mapper>

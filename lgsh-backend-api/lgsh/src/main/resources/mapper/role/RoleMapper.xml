@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.lgsh.credit.role.mapper.RoleMapper">
+
+    <!-- ResultMap: RoleVO -->
+    <resultMap id="RoleVOMap" type="com.lgsh.credit.role.vo.RoleVO">
+        <result property="roleId" column="ROLE_ID"/>
+        <result property="roleNm" column="ROLE_NM"/>
+        <result property="roleDesc" column="ROLE_DESC"/>
+        <result property="roleLevel" column="ROLE_LEVEL"/>
+        <result property="useYn" column="USE_YN"/>
+        <result property="regUserId" column="REG_USER_ID"/>
+        <result property="regDt" column="REG_DT"/>
+        <result property="updUserId" column="UPD_USER_ID"/>
+        <result property="updDt" column="UPD_DT"/>
+    </resultMap>
+
+    <!-- 역할 목록 조회 (SP 호출) -->
+    <select id="selectRoleList" statementType="CALLABLE" parameterType="map">
+        {CALL SP_SELECT_ROLE_LIST(
+            #{roleId, mode=IN, jdbcType=VARCHAR},
+            #{roleNm, mode=IN, jdbcType=VARCHAR},
+            #{useYn, mode=IN, jdbcType=CHAR},
+            #{result, mode=OUT, jdbcType=CURSOR, resultMap=RoleVOMap}
+        )}
+    </select>
+
+    <!-- 역할 단건 조회 (직접 SQL - 간단한 조회) -->
+    <select id="findByRoleId" parameterType="string" resultType="com.lgsh.credit.role.vo.RoleVO">
+        SELECT
+            ROLE_ID,
+            ROLE_NM,
+            ROLE_DESC,
+            ROLE_LEVEL,
+            USE_YN,
+            REG_USER_ID,
+            REG_DT,
+            UPD_USER_ID,
+            UPD_DT
+        FROM TB_SYS_ROLE
+        WHERE ROLE_ID = #{roleId}
+    </select>
+
+
+
+    <!-- ROLE-001: Save Role (Merge) -->
+    <select id="saveRole" statementType="CALLABLE" parameterType="map">
+        { CALL SP_ROLE_SAVE(
+            #{roleId, mode=IN, jdbcType=VARCHAR},
+            #{roleNm, mode=IN, jdbcType=VARCHAR},
+            #{roleDesc, mode=IN, jdbcType=VARCHAR},
+            #{useYn, mode=IN, jdbcType=VARCHAR},
+            #{userId, mode=IN, jdbcType=VARCHAR},
+            #{resultCode, mode=OUT, jdbcType=NUMERIC},
+            #{resultMsg, mode=OUT, jdbcType=VARCHAR}
+        ) }
+    </select>
+
+    <!-- ROLE-001: Role Menu ResultMap -->
+    <resultMap id="RoleMenuMap" type="com.lgsh.credit.role.dto.RoleMenuDto">
+        <result property="menuId" column="MENU_ID"/>
+        <result property="menuNm" column="MENU_NM"/>
+        <result property="parentMenuId" column="PARENT_MENU_ID"/>
+        <result property="sortOrder" column="SORT_ORDER"/>
+        <result property="menuLevel" column="MENU_LEVEL"/>
+        <result property="canRead" column="CAN_READ"/>
+        <result property="canWrite" column="CAN_WRITE"/>
+        <result property="canDelete" column="CAN_DELETE"/>
+        <result property="exportYn" column="EXPORT_YN"/>
+    </resultMap>
+
+    <!-- ROLE-001: Get Role Menus -->
+    <select id="getRoleMenus" statementType="CALLABLE" parameterType="map">
+        { CALL SP_ROLE_GET_MENUS(
+            #{roleId, mode=IN, jdbcType=VARCHAR},
+            #{oCursor, mode=OUT, jdbcType=CURSOR, javaType=java.sql.ResultSet, resultMap=RoleMenuMap}
+        ) }
+    </select>
+
+    <!-- ROLE-001: Save Role Menu Permission -->
+    <select id="saveRoleMenuPerm" statementType="CALLABLE" parameterType="map">
+        { CALL SP_ROLE_SAVE_MENU_PERM(
+            #{roleId, mode=IN, jdbcType=VARCHAR},
+            #{menuId, mode=IN, jdbcType=VARCHAR},
+            #{canRead, mode=IN, jdbcType=VARCHAR},
+            #{canWrite, mode=IN, jdbcType=VARCHAR},
+            #{canDelete, mode=IN, jdbcType=VARCHAR},
+            #{exportYn, mode=IN, jdbcType=VARCHAR},
+            #{userId, mode=IN, jdbcType=VARCHAR},
+            #{resultCode, mode=OUT, jdbcType=NUMERIC},
+            #{resultMsg, mode=OUT, jdbcType=VARCHAR}
+        ) }
+    </select>
+
+</mapper>

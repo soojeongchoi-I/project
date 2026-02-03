@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cmd /c \"gradlew.bat build -x test --console=plain\")",
+      "Bash(powershell -Command:*)",
+      "Bash(gradlew build:*)",
+      "Bash(cmd //c:*)",
+      "Bash(./gradlew build:*)"
+    ]
+  }
+}

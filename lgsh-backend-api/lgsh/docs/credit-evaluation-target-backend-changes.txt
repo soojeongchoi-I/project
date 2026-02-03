@@ -1,0 +1,179 @@
+﻿[CreditEvaluationTargetPage.tsx / CreditEvaluationTargetPage.css 연동 백엔드 변경 코드]
+
+1) Controller
+파일: src/main/java/com/lgsh/credit/person/controller/PersonController.java
+
+// Credit evaluation target list: GET /api/v1/persons/credit-targets
+@GetMapping("/credit-targets")
+public ApiResponse<PageResponse<CreditEvaluationTargetResponse>> getCreditEvaluationTargets(
+        @RequestParam(required = false) String companyId,
+        @RequestParam(required = false) String personNm,
+        @RequestParam(required = false) String personGrp,
+        @RequestParam(required = false) String useYn,
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "10") int size) {
+    return personService.getCreditEvaluationTargets(companyId, personNm, personGrp, useYn, page, size);
+}
+
+------------------------------------------------------------
+2) Service
+파일: src/main/java/com/lgsh/credit/person/service/PersonService.java
+
+@Transactional(readOnly = true)
+public ApiResponse<PageResponse<CreditEvaluationTargetResponse>> getCreditEvaluationTargets(
+        String companyId,
+        String personNm,
+        String personGrp,
+        String useYn,
+        int page,
+        int size) {
+    int safePage = Math.max(page, 0);
+    int safeSize = size > 0 ? size : 10;
+
+    Map<String, Object> params = new HashMap<>();
+    params.put("companyId", normalizeParam(companyId));
+    params.put("personNm", normalizeParam(personNm));
+    params.put("personGrp", normalizeParam(personGrp));
+    params.put("useYn", normalizeParam(useYn));
+    params.put("page", safePage + 1);
+    params.put("size", safeSize);
+
+    personMapper.selectCreditEvaluationTargetList(params);
+
+    @SuppressWarnings("unchecked")
+    List<CreditEvaluationTargetResponse> list =
+            (List<CreditEvaluationTargetResponse>) params.get("oCursor");
+    Number totalCount = (Number) params.get("oTotalCount");
+
+    if (list == null) {
+        list = new ArrayList<>();
+    }
+
+    return ApiResponse.success(PageResponse.of(list, totalCount, safePage, safeSize));
+}
+
+private String normalizeParam(String value) {
+    if (value == null) {
+        return null;
+    }
+    String trimmed = value.trim();
+    return trimmed.isEmpty() ? null : trimmed;
+}
+
+------------------------------------------------------------
+3) Mapper Interface
+파일: src/main/java/com/lgsh/credit/person/mapper/PersonMapper.java
+
+// Credit evaluation target list
+void selectCreditEvaluationTargetList(Map<String, Object> params);
+
+------------------------------------------------------------
+4) DTO
+파일: src/main/java/com/lgsh/credit/person/dto/CreditEvaluationTargetResponse.java
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class CreditEvaluationTargetResponse {
+    private String personId;
+    private String personNo;
+    private String personNm;
+    private String mobileNo;
+    private String personGrp;
+    private String personGrpNm;
+    private String useYn;
+    private Integer recentScore;
+    private String recentScoreDt;
+}
+
+------------------------------------------------------------
+5) MyBatis XML
+파일: src/main/resources/mapper/person/PersonMapper.xml
+
+<!-- Credit Evaluation Target Result Map -->
+<resultMap id="creditEvaluationTargetResultMap" type="com.lgsh.credit.person.dto.CreditEvaluationTargetResponse">
+    <result property="personId" column="PERSON_ID"/>
+    <result property="personNo" column="PERSON_NO"/>
+    <result property="personNm" column="PERSON_NM"/>
+    <result property="mobileNo" column="MOBILE_NO"/>
+    <result property="personGrp" column="PERSON_GRP"/>
+    <result property="personGrpNm" column="PERSON_GRP_NM"/>
+    <result property="useYn" column="USE_YN"/>
+    <result property="recentScore" column="RECENT_SCORE"/>
+    <result property="recentScoreDt" column="RECENT_SCORE_DT"/>
+</resultMap>
+
+<select id="selectCreditEvaluationTargetList" statementType="CALLABLE" parameterType="map">
+    { CALL SP_PSN_GET_EVAL_TARGETS(
+        #{companyId, mode=IN, jdbcType=VARCHAR},
+        #{personNm, mode=IN, jdbcType=VARCHAR},
+        #{personGrp, mode=IN, jdbcType=VARCHAR},
+        #{useYn, mode=IN, jdbcType=CHAR},
+        #{page, mode=IN, jdbcType=NUMERIC},
+        #{size, mode=IN, jdbcType=NUMERIC},
+        #{oCursor, mode=OUT, jdbcType=CURSOR, javaType=java.sql.ResultSet, resultMap=creditEvaluationTargetResultMap},
+        #{oTotalCount, mode=OUT, jdbcType=NUMERIC}
+    ) }
+</select>
+
+------------------------------------------------------------
+6) Stored Procedure
+파일: database/SP_PSN_GET_EVAL_TARGETS.sql
+
+CREATE OR REPLACE PROCEDURE SP_PSN_GET_EVAL_TARGETS
+(
+    p_company_id   IN VARCHAR2,
+    p_person_nm    IN VARCHAR2,
+    p_person_grp   IN VARCHAR2,
+    p_use_yn       IN CHAR,
+    p_page         IN NUMBER,
+    p_size         IN NUMBER,
+    o_cursor       OUT SYS_REFCURSOR,
+    o_total_count  OUT NUMBER
+)
+IS
+    v_offset NUMBER;
+BEGIN
+    v_offset := (p_page - 1) * p_size;
+
+    SELECT COUNT(*)
+    INTO o_total_count
+    FROM TB_PERSON A
+    WHERE (p_company_id IS NULL OR A.COMPANY_ID = p_company_id)
+      AND (p_person_nm IS NULL OR A.PERSON_NM LIKE '%' || p_person_nm || '%')
+      AND (p_person_grp IS NULL OR A.PERSON_GRP = p_person_grp)
+      AND (p_use_yn IS NULL OR A.USE_YN = p_use_yn);
+
+    OPEN o_cursor FOR
+    SELECT
+        A.PERSON_ID,
+        A.PERSON_NO,
+        A.PERSON_NM,
+        A.MOBILE_NO,
+        A.PERSON_GRP,
+        G.PERSON_GRP_NM,
+        A.USE_YN,
+        S.CREDIT_SCORE AS RECENT_SCORE,
+        TO_CHAR(S.SCORE_DT, 'YYYY-MM-DD') AS RECENT_SCORE_DT
+    FROM TB_PERSON A
+    LEFT JOIN TB_PERSON_GRP G
+        ON A.PERSON_GRP = G.PERSON_GRP
+    LEFT JOIN (
+        SELECT
+            PERSON_ID,
+            CREDIT_SCORE,
+            SCORE_DT,
+            ROW_NUMBER() OVER (PARTITION BY PERSON_ID ORDER BY SCORE_DT DESC) AS RN
+        FROM TB_CREDIT_SCORE_HIST
+    ) S
+        ON A.PERSON_ID = S.PERSON_ID
+       AND S.RN = 1
+    WHERE (p_company_id IS NULL OR A.COMPANY_ID = p_company_id)
+      AND (p_person_nm IS NULL OR A.PERSON_NM LIKE '%' || p_person_nm || '%')
+      AND (p_person_grp IS NULL OR A.PERSON_GRP = p_person_grp)
+      AND (p_use_yn IS NULL OR A.USE_YN = p_use_yn)
+    ORDER BY A.REG_DT DESC
+    OFFSET v_offset ROWS FETCH NEXT p_size ROWS ONLY;
+END SP_PSN_GET_EVAL_TARGETS;
+/

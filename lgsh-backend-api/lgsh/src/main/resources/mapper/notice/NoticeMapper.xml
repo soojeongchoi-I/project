@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.lgsh.credit.notice.mapper.NoticeMapper">
+
+    <!-- Result Map for Notice -->
+    <resultMap id="noticeResultMap" type="com.lgsh.credit.notice.dto.NoticeDTO$Response">
+        <result property="noticeId" column="NOTICE_ID"/>
+        <result property="title" column="TITLE"/>
+        <result property="content" column="CONTENT"/>
+        <result property="lvl" column="LVL"/>
+        <result property="pinYn" column="PIN_YN"/>
+        <result property="useYn" column="USE_YN"/>
+        <result property="startDt" column="START_DT"/>
+        <result property="endDt" column="END_DT"/>
+        <result property="viewCnt" column="VIEW_CNT"/>
+        <result property="regUserId" column="REG_USER_ID"/>
+        <result property="regDt" column="REG_DT"/>
+        <result property="updUserId" column="UPD_USER_ID"/>
+        <result property="updDt" column="UPD_DT"/>
+    </resultMap>
+
+    <!-- 목록 조회: SP_NOTICE_GET_LIST -->
+    <select id="selectNoticeList" statementType="CALLABLE" parameterType="map">
+        { CALL SP_NOTICE_GET_LIST(
+            #{keyword, mode=IN, jdbcType=VARCHAR},
+            #{lvl, mode=IN, jdbcType=VARCHAR},
+            #{page, mode=IN, jdbcType=NUMERIC},
+            #{size, mode=IN, jdbcType=NUMERIC},
+            #{oCursor, mode=OUT, jdbcType=CURSOR, javaType=java.sql.ResultSet, resultMap=noticeResultMap},
+            #{oTotalCount, mode=OUT, jdbcType=NUMERIC}
+        ) }
+    </select>
+
+    <!-- 상세 조회: SP_NOTICE_GET_DETAIL -->
+    <select id="selectNoticeDetail" statementType="CALLABLE" parameterType="map" resultType="com.lgsh.credit.notice.dto.NoticeDTO$Response">
+        { CALL SP_NOTICE_GET_DETAIL(
+            #{noticeId, mode=IN, jdbcType=NUMERIC},
+            #{oCursor, mode=OUT, jdbcType=CURSOR, javaType=java.sql.ResultSet, resultMap=noticeResultMap}
+        ) }
+    </select>
+
+    <!-- 조회수 증가: SP_NOTICE_INCREMENT_VIEW -->
+    <update id="incrementViewCount" statementType="CALLABLE">
+        { CALL SP_NOTICE_INCREMENT_VIEW(
+            #{noticeId, mode=IN, jdbcType=NUMERIC}
+        ) }
+    </update>
+
+    <!-- 등록: SP_NOTICE_CREATE -->
+    <insert id="insertNotice" statementType="CALLABLE" parameterType="map">
+        { CALL SP_NOTICE_CREATE(
+            #{title, mode=IN, jdbcType=VARCHAR},
+            #{content, mode=IN, jdbcType=CLOB},
+            #{lvl, mode=IN, jdbcType=VARCHAR},
+            #{pinYn, mode=IN, jdbcType=VARCHAR},
+            #{useYn, mode=IN, jdbcType=VARCHAR},
+            #{startDt, mode=IN, jdbcType=VARCHAR},
+            #{endDt, mode=IN, jdbcType=VARCHAR},
+            #{regUserId, mode=IN, jdbcType=VARCHAR},
+            #{noticeId, mode=OUT, jdbcType=NUMERIC},
+            #{resultCode, mode=OUT, jdbcType=VARCHAR},
+            #{resultMsg, mode=OUT, jdbcType=VARCHAR}
+        ) }
+    </insert>
+
+    <!-- 수정: SP_NOTICE_UPDATE -->
+    <update id="updateNoticeWithId" statementType="CALLABLE" parameterType="map">
+        { CALL SP_NOTICE_UPDATE(
+            #{noticeId, mode=IN, jdbcType=NUMERIC},
+            #{title, mode=IN, jdbcType=VARCHAR},
+            #{content, mode=IN, jdbcType=CLOB},
+            #{lvl, mode=IN, jdbcType=VARCHAR},
+            #{pinYn, mode=IN, jdbcType=VARCHAR},
+            #{useYn, mode=IN, jdbcType=VARCHAR},
+            #{startDt, mode=IN, jdbcType=VARCHAR},
+            #{endDt, mode=IN, jdbcType=VARCHAR},
+            #{updUserId, mode=IN, jdbcType=VARCHAR},
+            #{resultCode, mode=OUT, jdbcType=VARCHAR},
+            #{resultMsg, mode=OUT, jdbcType=VARCHAR}
+        ) }
+    </update>
+
+    <!-- 삭제: SP_NOTICE_DELETE -->
+    <update id="deleteNotice" statementType="CALLABLE" parameterType="map">
+        { CALL SP_NOTICE_DELETE(
+            #{noticeId, mode=IN, jdbcType=NUMERIC},
+            #{resultCode, mode=OUT, jdbcType=VARCHAR},
+            #{resultMsg, mode=OUT, jdbcType=VARCHAR}
+        ) }
+    </update>
+
+</mapper>

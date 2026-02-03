@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.lgsh.credit.batch.mapper.BatchMapper">
+
+    <!-- ResultMap 정의 -->
+    <resultMap id="batchHistoryMap" type="com.lgsh.credit.batch.dto.BatchHistoryResponse">
+        <result property="batchSeq" column="BATCH_SEQ"/>
+        <result property="batchId" column="BATCH_ID"/>
+        <result property="batchType" column="BATCH_TYPE"/>
+        <result property="dataClass" column="DATA_CLASS"/>
+        <result property="startDt" column="START_DT"/>
+        <result property="endDt" column="END_DT"/>
+        <result property="status" column="STATUS"/>
+        <result property="totalCnt" column="TOTAL_CNT"/>
+        <result property="successCnt" column="SUCCESS_CNT"/>
+        <result property="failCnt" column="FAIL_CNT"/>
+        <result property="errorMessage" column="ERROR_MESSAGE"/>
+        <result property="execUserId" column="EXEC_USER_ID"/>
+        <result property="regUserId" column="REG_USER_ID"/>
+        <result property="regDt" column="REG_DT"/>
+        <result property="updUserId" column="UPD_USER_ID"/>
+        <result property="updDt" column="UPD_DT"/>
+    </resultMap>
+
+    <!-- ==================== SP 호출 ==================== -->
+
+    <!-- 배치 실행 이력 목록 조회 (SP 호출) -->
+    <select id="callGetBatchHistory" statementType="CALLABLE" parameterType="map">
+        {CALL SP_BATCH_GET_HISTORY(
+            #{batchType, mode=IN, jdbcType=VARCHAR},
+            #{status, mode=IN, jdbcType=VARCHAR},
+            #{startDtFrom, mode=IN, jdbcType=DATE},
+            #{startDtTo, mode=IN, jdbcType=DATE},
+            #{page, mode=IN, jdbcType=INTEGER},
+            #{size, mode=IN, jdbcType=INTEGER},
+            #{result, mode=OUT, jdbcType=CURSOR, resultMap=batchHistoryMap},
+            #{totalCount, mode=OUT, jdbcType=INTEGER}
+        )}
+    </select>
+
+    <!-- 배치 실행 이력 상세 조회 (SP 호출) -->
+    <select id="callGetBatchDetail" statementType="CALLABLE" parameterType="map">
+        {CALL SP_BATCH_GET_DETAIL(
+            #{batchSeq, mode=IN, jdbcType=NUMERIC},
+            #{result, mode=OUT, jdbcType=CURSOR, resultMap=batchHistoryMap},
+            #{resultCode, mode=OUT, jdbcType=INTEGER}
+        )}
+    </select>
+
+    <!-- 배치 수동 실행 (SP 호출) -->
+    <select id="callTriggerBatch" statementType="CALLABLE" parameterType="map">
+        {CALL SP_BATCH_TRIGGER(
+            #{batchType, mode=IN, jdbcType=VARCHAR},
+            #{dataClass, mode=IN, jdbcType=VARCHAR},
+            #{execUserId, mode=IN, jdbcType=VARCHAR},
+            #{resultCode, mode=OUT, jdbcType=INTEGER},
+            #{resultMsg, mode=OUT, jdbcType=VARCHAR},
+            #{batchSeq, mode=OUT, jdbcType=NUMERIC}
+        )}
+    </select>
+
+    <!-- 배치 상태 업데이트 (SP 호출) -->
+    <select id="callUpdateBatchStatus" statementType="CALLABLE" parameterType="map">
+        {CALL SP_BATCH_UPDATE_STATUS(
+            #{batchSeq, mode=IN, jdbcType=NUMERIC},
+            #{status, mode=IN, jdbcType=VARCHAR},
+            #{totalCnt, mode=IN, jdbcType=INTEGER},
+            #{successCnt, mode=IN, jdbcType=INTEGER},
+            #{failCnt, mode=IN, jdbcType=INTEGER},
+            #{errorMessage, mode=IN, jdbcType=CLOB},
+            #{updUserId, mode=IN, jdbcType=VARCHAR},
+            #{resultCode, mode=OUT, jdbcType=INTEGER},
+            #{resultMsg, mode=OUT, jdbcType=VARCHAR}
+        )}
+    </select>
+
+</mapper>

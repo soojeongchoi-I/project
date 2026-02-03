@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lgsh.credit.person.mapper.PersonMapper">
+
+    <parameterMap id="personParamMap" type="com.lgsh.credit.person.vo.PersonVo">
+        <parameter property="companyId" mode="IN" jdbcType="VARCHAR"/>
+        <parameter property="personNo" mode="IN" jdbcType="VARCHAR"/>
+        <parameter property="personNm" mode="IN" jdbcType="VARCHAR"/>
+        <parameter property="personNmEng" mode="IN" jdbcType="VARCHAR"/>
+        <parameter property="gender" mode="IN" jdbcType="CHAR"/>
+        <parameter property="birthDt" mode="IN" jdbcType="VARCHAR"/>
+        <parameter property="mobileNo" mode="IN" jdbcType="VARCHAR"/>
+        <parameter property="telNo" mode="IN" jdbcType="VARCHAR"/>
+        <parameter property="email" mode="IN" jdbcType="VARCHAR"/>
+        <parameter property="address" mode="IN" jdbcType="VARCHAR"/>
+        <parameter property="jobCode" mode="IN" jdbcType="VARCHAR"/>
+        <parameter property="annualIncome" mode="IN" jdbcType="NUMERIC"/>
+        <parameter property="personGrp" mode="IN" jdbcType="VARCHAR"/>
+        <parameter property="regUserId" mode="IN" jdbcType="VARCHAR"/>
+        <parameter property="marriageYn" mode="IN" jdbcType="CHAR"/>
+        <parameter property="childrenCnt" mode="IN" jdbcType="NUMERIC"/>
+        <parameter property="educationCode" mode="IN" jdbcType="VARCHAR"/>
+        <parameter property="homeTypeCode" mode="IN" jdbcType="VARCHAR"/>
+        <parameter property="carYn" mode="IN" jdbcType="CHAR"/>
+        <parameter property="assetAmt" mode="IN" jdbcType="NUMERIC"/>
+        <parameter property="debtAmt" mode="IN" jdbcType="NUMERIC"/>
+        <parameter property="creditCardCnt" mode="IN" jdbcType="NUMERIC"/>
+        <parameter property="notes" mode="IN" jdbcType="VARCHAR"/>
+        <parameter property="oPersonId" mode="OUT" jdbcType="VARCHAR"/>
+        <parameter property="oErrCode" mode="OUT" jdbcType="VARCHAR"/>
+        <parameter property="oErrMsg" mode="OUT" jdbcType="VARCHAR"/>
+    </parameterMap>
+
+    <select id="registerPerson" statementType="CALLABLE" parameterMap="personParamMap">
+        { CALL SP_PERSON_INSERT(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) }
+    </select>
+    
+    <parameterMap id="personUpdateParamMap" type="com.lgsh.credit.person.vo.PersonVo">
+        <parameter property="personId" mode="IN" jdbcType="VARCHAR"/>
+        <parameter property="personNm" mode="IN" jdbcType="VARCHAR"/>
+        <parameter property="personNmEng" mode="IN" jdbcType="VARCHAR"/>
+        <parameter property="gender" mode="IN" jdbcType="CHAR"/>
+        <parameter property="birthDt" mode="IN" jdbcType="VARCHAR"/>
+        <parameter property="mobileNo" mode="IN" jdbcType="VARCHAR"/>
+        <parameter property="telNo" mode="IN" jdbcType="VARCHAR"/>
+        <parameter property="email" mode="IN" jdbcType="VARCHAR"/>
+        <parameter property="address" mode="IN" jdbcType="VARCHAR"/>
+        <parameter property="jobCode" mode="IN" jdbcType="VARCHAR"/>
+        <parameter property="annualIncome" mode="IN" jdbcType="NUMERIC"/>
+        <parameter property="personGrp" mode="IN" jdbcType="VARCHAR"/>
+        <parameter property="updUserId" mode="IN" jdbcType="VARCHAR"/>
+        <parameter property="marriageYn" mode="IN" jdbcType="CHAR"/>
+        <parameter property="childrenCnt" mode="IN" jdbcType="NUMERIC"/>
+        <parameter property="educationCode" mode="IN" jdbcType="VARCHAR"/>
+        <parameter property="homeTypeCode" mode="IN" jdbcType="VARCHAR"/>
+        <parameter property="carYn" mode="IN" jdbcType="CHAR"/>
+        <parameter property="assetAmt" mode="IN" jdbcType="NUMERIC"/>
+        <parameter property="debtAmt" mode="IN" jdbcType="NUMERIC"/>
+        <parameter property="creditCardCnt" mode="IN" jdbcType="NUMERIC"/>
+        <parameter property="notes" mode="IN" jdbcType="VARCHAR"/>
+        <parameter property="oErrCode" mode="OUT" jdbcType="VARCHAR"/>
+        <parameter property="oErrMsg" mode="OUT" jdbcType="VARCHAR"/>
+    </parameterMap>
+
+    <select id="updatePerson" statementType="CALLABLE" parameterMap="personUpdateParamMap">
+        { CALL SP_PERSON_UPDATE(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) }
+    </select>
+
+    <parameterMap id="personDeleteParamMap" type="com.lgsh.credit.person.vo.PersonVo">
+        <parameter property="personId" mode="IN" jdbcType="VARCHAR"/>
+        <parameter property="updUserId" mode="IN" jdbcType="VARCHAR"/>
+        <parameter property="oErrCode" mode="OUT" jdbcType="VARCHAR"/>
+        <parameter property="oErrMsg" mode="OUT" jdbcType="VARCHAR"/>
+    </parameterMap>
+
+    <select id="deletePerson" statementType="CALLABLE" parameterMap="personDeleteParamMap">
+        { CALL SP_PERSON_DELETE(?, ?, ?, ?) }
+    </select>
+
+    <resultMap id="personResultMap" type="com.lgsh.credit.person.dto.PersonDto">
+        <result property="personId" column="PERSON_ID"/>
+        <result property="companyId" column="COMPANY_ID"/>
+        <result property="personNo" column="PERSON_NO"/>
+        <result property="personNm" column="PERSON_NM"/>
+        <result property="personNmEng" column="PERSON_NM_ENG"/>
+        <result property="gender" column="GENDER"/>
+        <result property="birthDt" column="BIRTH_DT"/>
+        <result property="mobileNo" column="MOBILE_NO"/>
+        <result property="telNo" column="TEL_NO"/>
+        <result property="email" column="EMAIL"/>
+        <result property="address" column="ADDRESS"/>
+        <result property="jobCode" column="JOB_CODE"/>
+        <result property="annualIncome" column="ANNUAL_INCOME"/>
+        <result property="personGrp" column="PERSON_GRP"/>
+        <result property="useYn" column="USE_YN"/>
+        <result property="marriageYn" column="MARRIAGE_YN"/>
+        <result property="childrenCnt" column="CHILDREN_CNT"/>
+        <result property="educationCode" column="EDUCATION_CODE"/>
+        <result property="homeTypeCode" column="HOME_TYPE_CODE"/>
+        <result property="carYn" column="CAR_YN"/>
+        <result property="assetAmt" column="ASSET_AMT"/>
+        <result property="debtAmt" column="DEBT_AMT"/>
+        <result property="creditCardCnt" column="CREDIT_CARD_CNT"/>
+        <result property="notes" column="NOTES"/>
+    </resultMap>
+
+    <select id="selectPersonList" statementType="CALLABLE" parameterType="map">
+        { CALL SP_PERSON_SELECT(
+            #{personId, mode=IN, jdbcType=VARCHAR},
+            #{companyId, mode=IN, jdbcType=VARCHAR},
+            #{personNm, mode=IN, jdbcType=VARCHAR},
+            #{oCursor, mode=OUT, jdbcType=CURSOR, javaType=java.sql.ResultSet, resultMap=personResultMap},
+            #{oErrCode, mode=OUT, jdbcType=VARCHAR},
+            #{oErrMsg, mode=OUT, jdbcType=VARCHAR}
+        ) }
+    </select>
+
+    <!-- PERSON-003: Detail Result Map -->
+    <resultMap id="personDetailResultMap" type="com.lgsh.credit.person.dto.PersonDetailResponse">
+        <result property="personNm" column="PERSON_NM"/>
+        <result property="personNo" column="PERSON_NO"/>
+        <result property="mobileNo" column="MOBILE_NO"/>
+        <result property="email" column="EMAIL"/>
+        <result property="personGrpNm" column="PERSON_GRP_NM"/>
+        <result property="regDt" column="REG_DT"/>
+        <result property="marriageYn" column="MARRIAGE_YN"/>
+        <result property="jobCode" column="JOB_CODE"/>
+        <result property="annualIncome" column="ANNUAL_INCOME"/>
+        <result property="address" column="ADDRESS"/>
+        <result property="notes" column="NOTES"/>
+        <result property="creditScore" column="CREDIT_SCORE"/>
+        <result property="creditGrade" column="CREDIT_GRADE"/>
+        <result property="scoreDt" column="SCORE_DT"/>
+    </resultMap>
+
+    <select id="getPersonDetail" statementType="CALLABLE" parameterType="map">
+        { CALL SP_PSN_GET_DETAIL(
+            #{personId, mode=IN, jdbcType=VARCHAR},
+            #{oCursor, mode=OUT, jdbcType=CURSOR, javaType=java.sql.ResultSet, resultMap=personDetailResultMap}
+        ) }
+    </select>
+
+    <!-- PERSON-003: Score History Result Map -->
+    <resultMap id="scoreHistoryResultMap" type="com.lgsh.credit.person.dto.ScoreHistoryResponse">
+        <result property="scoreSeq" column="SCORE_SEQ"/>
+        <result property="evalDt" column="SCORE_DT"/>
+        <result property="creditScore" column="CREDIT_SCORE"/>
+        <result property="creditGrade" column="CREDIT_GRADE"/>
+        <result property="scoreReason" column="SCORE_REASON"/>
+    </resultMap>
+
+    <select id="getScoreHistory" statementType="CALLABLE" parameterType="map">
+        { CALL SP_PSN_GET_SCORE_HISTORY(
+            #{personId, mode=IN, jdbcType=VARCHAR},
+            #{page, mode=IN, jdbcType=NUMERIC},
+            #{size, mode=IN, jdbcType=NUMERIC},
+            #{oCursor, mode=OUT, jdbcType=CURSOR, javaType=java.sql.ResultSet, resultMap=scoreHistoryResultMap},
+            #{oTotalCount, mode=OUT, jdbcType=NUMERIC}
+        ) }
+    </select>
+
+    <!-- Credit Evaluation Target Result Map -->
+    <resultMap id="creditEvaluationTargetResultMap" type="com.lgsh.credit.person.dto.CreditEvaluationTargetResponse">
+        <result property="personId" column="PERSON_ID"/>
+        <result property="personNo" column="PERSON_NO"/>
+        <result property="personNm" column="PERSON_NM"/>
+        <result property="mobileNo" column="MOBILE_NO"/>
+        <result property="personGrp" column="PERSON_GRP"/>
+        <result property="personGrpNm" column="PERSON_GRP_NM"/>
+        <result property="useYn" column="USE_YN"/>
+        <result property="recentScore" column="RECENT_SCORE"/>
+        <result property="recentScoreDt" column="RECENT_SCORE_DT"/>
+    </resultMap>
+
+    <select id="selectCreditEvaluationTargetList" statementType="CALLABLE" parameterType="map">
+        { CALL SP_PSN_GET_EVAL_TARGETS(
+            #{companyId, mode=IN, jdbcType=VARCHAR},
+            #{personNm, mode=IN, jdbcType=VARCHAR},
+            #{personGrp, mode=IN, jdbcType=VARCHAR},
+            #{useYn, mode=IN, jdbcType=CHAR},
+            #{page, mode=IN, jdbcType=NUMERIC},
+            #{size, mode=IN, jdbcType=NUMERIC},
+            #{oCursor, mode=OUT, jdbcType=CURSOR, javaType=java.sql.ResultSet, resultMap=creditEvaluationTargetResultMap},
+            #{oTotalCount, mode=OUT, jdbcType=NUMERIC}
+        ) }
+    </select>
+
+</mapper>

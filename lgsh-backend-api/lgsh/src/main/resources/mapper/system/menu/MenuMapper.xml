@@ -1,0 +1,111 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.lgsh.credit.system.menu.mapper.MenuMapper">
+
+    <resultMap id="menuItemMap" type="com.lgsh.credit.system.menu.dto.MenuDTO$MenuItem">
+        <result property="menuId" column="MENU_ID"/>
+        <result property="menuNm" column="MENU_NM"/>
+        <result property="menuLevel" column="MENU_LEVEL"/>
+        <result property="parentMenuId" column="PARENT_MENU_ID"/>
+        <result property="menuUrl" column="MENU_URL"/>
+        <result property="menuIcon" column="MENU_ICON"/>
+        <result property="menuDesc" column="MENU_DESC"/>
+        <result property="sortOrder" column="SORT_ORDER"/>
+        <result property="useYn" column="USE_YN"/>
+    </resultMap>
+
+    <select id="callMenuTree" statementType="CALLABLE" parameterType="map">
+        { CALL SP_MENU_GET_TREE(
+            #{oCursor, mode=OUT, jdbcType=CURSOR, javaType=java.sql.ResultSet, resultMap=com.lgsh.credit.system.menu.mapper.MenuMapper.menuItemMap}
+        ) }
+    </select>
+
+    <select id="selectAllMenus" resultMap="menuItemMap">
+        SELECT
+            MENU_ID,
+            MENU_NM,
+            MENU_LEVEL,
+            PARENT_MENU_ID,
+            MENU_URL,
+            MENU_ICON,
+            MENU_DESC,
+            SORT_ORDER,
+            USE_YN
+        FROM TB_SYS_MENU
+        WHERE USE_YN = 'Y'
+        ORDER BY MENU_LEVEL, SORT_ORDER, MENU_ID
+    </select>
+
+    <select id="selectNextSortOrder" parameterType="String" resultType="int">
+        SELECT NVL(MAX(SORT_ORDER), 0) + 1
+        FROM TB_SYS_MENU
+        WHERE USE_YN = 'Y'
+          AND (
+                (#{parentMenuId} IS NULL AND PARENT_MENU_ID IS NULL)
+             OR (#{parentMenuId} IS NOT NULL AND PARENT_MENU_ID = #{parentMenuId})
+          )
+    </select>
+
+    <update id="updateMenuOrder" parameterType="map">
+        UPDATE TB_SYS_MENU
+        SET PARENT_MENU_ID = #{parentMenuId},
+            MENU_LEVEL = #{menuLevel},
+            SORT_ORDER = #{sortOrder},
+            UPD_USER_ID = #{userId},
+            UPD_DT = SYSDATE
+        WHERE MENU_ID = #{menuId}
+    </update>
+
+    <select id="selectMenuById" parameterType="String" resultMap="menuItemMap">
+        SELECT
+            MENU_ID,
+            MENU_NM,
+            MENU_LEVEL,
+            PARENT_MENU_ID,
+            MENU_URL,
+            MENU_ICON,
+            MENU_DESC,
+            SORT_ORDER,
+            USE_YN
+        FROM TB_SYS_MENU
+        WHERE MENU_ID = #{menuId}
+          AND USE_YN = 'Y'
+    </select>
+
+    <select id="callMenuSave" statementType="CALLABLE" parameterType="map">
+        { CALL SP_MENU_SAVE(
+            #{action, mode=IN, jdbcType=VARCHAR},
+            #{menuId, mode=IN, jdbcType=VARCHAR},
+            #{menuNm, mode=IN, jdbcType=VARCHAR},
+            #{menuLevel, mode=IN, jdbcType=NUMERIC},
+            #{parentMenuId, mode=IN, jdbcType=VARCHAR},
+            #{sortOrder, mode=IN, jdbcType=NUMERIC},
+            #{menuUrl, mode=IN, jdbcType=VARCHAR},
+            #{menuIcon, mode=IN, jdbcType=VARCHAR},
+            #{menuDesc, mode=IN, jdbcType=VARCHAR},
+            #{useYn, mode=IN, jdbcType=CHAR},
+            #{userId, mode=IN, jdbcType=VARCHAR},
+            #{resultCode, mode=OUT, jdbcType=NUMERIC},
+            #{resultMsg, mode=OUT, jdbcType=VARCHAR},
+            #{outMenuId, mode=OUT, jdbcType=VARCHAR}
+        ) }
+    </select>
+
+    <update id="deleteMenu" parameterType="map">
+        UPDATE TB_SYS_MENU
+        SET USE_YN = 'N',
+            UPD_USER_ID = #{userId},
+            UPD_DT = SYSDATE
+        WHERE MENU_ID = #{menuId}
+    </update>
+
+    <select id="countChildMenus" parameterType="String" resultType="int">
+        SELECT COUNT(*)
+        FROM TB_SYS_MENU
+        WHERE PARENT_MENU_ID = #{menuId}
+          AND USE_YN = 'Y'
+    </select>
+
+</mapper>

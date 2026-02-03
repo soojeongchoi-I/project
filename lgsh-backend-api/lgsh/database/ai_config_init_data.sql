@@ -1,0 +1,159 @@
+-- ============================================================
+-- 머신러닝 서비스 환경설정 초기 데이터
+-- 작성일: 2026-01-29
+-- ============================================================
+
+-- ============================================================
+-- 1. 메이저 코드 등록 (TB_CMN_CODE_MAJOR)
+-- ============================================================
+-- 기존 데이터 확인: SELECT * FROM TB_CMN_CODE_MAJOR WHERE MAJOR_CODE = 'MODEL_CONFIG';
+
+INSERT INTO TB_CMN_CODE_MAJOR (
+    MAJOR_CODE, MAJOR_CODE_NM, MAJOR_CODE_DESC, SYS_YN, USE_YN,
+    SORT_ORDER, REG_USER_ID, REG_DT, UPD_USER_ID, UPD_DT
+) VALUES (
+    'MODEL_CONFIG', '모델설정', '머신러닝 모델 관련 환경설정', 'Y', 'Y',
+    55, 'SYSTEM', SYSDATE, 'SYSTEM', SYSDATE
+);
+
+-- ============================================================
+-- 2. 마이너 코드 등록 (TB_CMN_CODE_MINOR)
+-- ============================================================
+-- 기존 데이터 확인: SELECT * FROM TB_CMN_CODE_MINOR WHERE MAJOR_CODE = 'MODEL_CONFIG';
+
+-- ML 서비스 연동 설정
+INSERT INTO TB_CMN_CODE_MINOR (
+    MAJOR_CODE, MINOR_CODE, MINOR_CODE_NM, MINOR_CODE_DESC, CODE_VALUE,
+    SYS_YN, USE_YN, SORT_ORDER, ATTR1, ATTR2, ATTR3,
+    REG_USER_ID, REG_DT, UPD_USER_ID, UPD_DT
+) VALUES (
+    'MODEL_CONFIG', 'ML_SERVICE', '머신러닝서비스', 'Django ML 서비스 연동 설정', NULL,
+    'Y', 'Y', 1, NULL, NULL, NULL,
+    'SYSTEM', SYSDATE, 'SYSTEM', SYSDATE
+);
+
+-- 학습 설정
+INSERT INTO TB_CMN_CODE_MINOR (
+    MAJOR_CODE, MINOR_CODE, MINOR_CODE_NM, MINOR_CODE_DESC, CODE_VALUE,
+    SYS_YN, USE_YN, SORT_ORDER, ATTR1, ATTR2, ATTR3,
+    REG_USER_ID, REG_DT, UPD_USER_ID, UPD_DT
+) VALUES (
+    'MODEL_CONFIG', 'TRAINING', '학습설정', '모델 학습 관련 설정', NULL,
+    'Y', 'Y', 2, NULL, NULL, NULL,
+    'SYSTEM', SYSDATE, 'SYSTEM', SYSDATE
+);
+
+-- ============================================================
+-- 3. 환경설정 등록 (TB_SYS_CONFIG)
+-- ============================================================
+-- 기존 데이터 확인: SELECT * FROM TB_SYS_CONFIG WHERE MAJOR_CODE = 'MODEL_CONFIG';
+
+-- 3.1 ML 서비스 연동 설정 (MODEL_CONFIG > ML_SERVICE)
+-- Django ML 서비스 Base URL
+INSERT INTO TB_SYS_CONFIG (
+    MAJOR_CODE, MINOR_CODE, CONFIG_KEY, CONFIG_VALUE, CONFIG_DESC,
+    DATA_TYPE, MIN_VALUE, MAX_VALUE, VALID_VALUES, DEFAULT_VALUE,
+    EDITABLE_YN, USE_YN, REG_USER_ID, REG_DT, UPD_USER_ID, UPD_DT
+) VALUES (
+    'MODEL_CONFIG', 'ML_SERVICE', 'BASE_URL', 'http://localhost:8000', 'Django ML 서비스 Base URL',
+    'STRING', NULL, NULL, NULL, 'http://localhost:8000',
+    'Y', 'Y', 'SYSTEM', SYSDATE, 'SYSTEM', SYSDATE
+);
+
+-- XGBoost 실행 API 엔드포인트
+INSERT INTO TB_SYS_CONFIG (
+    MAJOR_CODE, MINOR_CODE, CONFIG_KEY, CONFIG_VALUE, CONFIG_DESC,
+    DATA_TYPE, MIN_VALUE, MAX_VALUE, VALID_VALUES, DEFAULT_VALUE,
+    EDITABLE_YN, USE_YN, REG_USER_ID, REG_DT, UPD_USER_ID, UPD_DT
+) VALUES (
+    'MODEL_CONFIG', 'ML_SERVICE', 'XGBOOST_RUN_ENDPOINT', '/api/v1/credit/xgboost/run', 'XGBoost 신용평가 API 엔드포인트',
+    'STRING', NULL, NULL, NULL, '/api/v1/credit/xgboost/run',
+    'Y', 'Y', 'SYSTEM', SYSDATE, 'SYSTEM', SYSDATE
+);
+
+-- XGBoost 배치 실행 API 엔드포인트
+INSERT INTO TB_SYS_CONFIG (
+    MAJOR_CODE, MINOR_CODE, CONFIG_KEY, CONFIG_VALUE, CONFIG_DESC,
+    DATA_TYPE, MIN_VALUE, MAX_VALUE, VALID_VALUES, DEFAULT_VALUE,
+    EDITABLE_YN, USE_YN, REG_USER_ID, REG_DT, UPD_USER_ID, UPD_DT
+) VALUES (
+    'MODEL_CONFIG', 'ML_SERVICE', 'XGBOOST_BATCH_ENDPOINT', '/api/v1/credit/xgboost/batch/run', 'XGBoost 배치 신용평가 API 엔드포인트',
+    'STRING', NULL, NULL, NULL, '/api/v1/credit/xgboost/batch/run',
+    'Y', 'Y', 'SYSTEM', SYSDATE, 'SYSTEM', SYSDATE
+);
+
+-- 로지스틱 회귀 실행 API 엔드포인트
+INSERT INTO TB_SYS_CONFIG (
+    MAJOR_CODE, MINOR_CODE, CONFIG_KEY, CONFIG_VALUE, CONFIG_DESC,
+    DATA_TYPE, MIN_VALUE, MAX_VALUE, VALID_VALUES, DEFAULT_VALUE,
+    EDITABLE_YN, USE_YN, REG_USER_ID, REG_DT, UPD_USER_ID, UPD_DT
+) VALUES (
+    'MODEL_CONFIG', 'ML_SERVICE', 'LOGISTIC_RUN_ENDPOINT', '/api/v1/credit/run', '로지스틱 회귀 신용평가 API 엔드포인트',
+    'STRING', NULL, NULL, NULL, '/api/v1/credit/run',
+    'Y', 'Y', 'SYSTEM', SYSDATE, 'SYSTEM', SYSDATE
+);
+
+-- 연결 타임아웃 (ms)
+INSERT INTO TB_SYS_CONFIG (
+    MAJOR_CODE, MINOR_CODE, CONFIG_KEY, CONFIG_VALUE, CONFIG_DESC,
+    DATA_TYPE, MIN_VALUE, MAX_VALUE, VALID_VALUES, DEFAULT_VALUE,
+    EDITABLE_YN, USE_YN, REG_USER_ID, REG_DT, UPD_USER_ID, UPD_DT
+) VALUES (
+    'MODEL_CONFIG', 'ML_SERVICE', 'CONNECT_TIMEOUT', '5000', 'ML 서비스 연결 타임아웃 (ms)',
+    'NUMBER', '1000', '60000', NULL, '5000',
+    'Y', 'Y', 'SYSTEM', SYSDATE, 'SYSTEM', SYSDATE
+);
+
+-- 읽기 타임아웃 (ms) - 학습은 오래 걸릴 수 있음
+INSERT INTO TB_SYS_CONFIG (
+    MAJOR_CODE, MINOR_CODE, CONFIG_KEY, CONFIG_VALUE, CONFIG_DESC,
+    DATA_TYPE, MIN_VALUE, MAX_VALUE, VALID_VALUES, DEFAULT_VALUE,
+    EDITABLE_YN, USE_YN, REG_USER_ID, REG_DT, UPD_USER_ID, UPD_DT
+) VALUES (
+    'MODEL_CONFIG', 'ML_SERVICE', 'READ_TIMEOUT', '300000', 'ML 서비스 읽기 타임아웃 (ms) - 학습용',
+    'NUMBER', '30000', '600000', NULL, '300000',
+    'Y', 'Y', 'SYSTEM', SYSDATE, 'SYSTEM', SYSDATE
+);
+
+-- 3.2 학습 설정 (MODEL_CONFIG > TRAINING)
+-- 기본 배치 청크 사이즈
+INSERT INTO TB_SYS_CONFIG (
+    MAJOR_CODE, MINOR_CODE, CONFIG_KEY, CONFIG_VALUE, CONFIG_DESC,
+    DATA_TYPE, MIN_VALUE, MAX_VALUE, VALID_VALUES, DEFAULT_VALUE,
+    EDITABLE_YN, USE_YN, REG_USER_ID, REG_DT, UPD_USER_ID, UPD_DT
+) VALUES (
+    'MODEL_CONFIG', 'TRAINING', 'DEFAULT_CHUNK_SIZE', '1000', '배치 학습 시 기본 청크 사이즈',
+    'NUMBER', '100', '10000', NULL, '1000',
+    'Y', 'Y', 'SYSTEM', SYSDATE, 'SYSTEM', SYSDATE
+);
+
+-- 테스트 데이터 비율
+INSERT INTO TB_SYS_CONFIG (
+    MAJOR_CODE, MINOR_CODE, CONFIG_KEY, CONFIG_VALUE, CONFIG_DESC,
+    DATA_TYPE, MIN_VALUE, MAX_VALUE, VALID_VALUES, DEFAULT_VALUE,
+    EDITABLE_YN, USE_YN, REG_USER_ID, REG_DT, UPD_USER_ID, UPD_DT
+) VALUES (
+    'MODEL_CONFIG', 'TRAINING', 'TEST_DATA_RATIO', '0.2', '학습 시 테스트 데이터 비율',
+    'NUMBER', '0.1', '0.5', NULL, '0.2',
+    'Y', 'Y', 'SYSTEM', SYSDATE, 'SYSTEM', SYSDATE
+);
+
+-- K-Fold 교차검증 횟수
+INSERT INTO TB_SYS_CONFIG (
+    MAJOR_CODE, MINOR_CODE, CONFIG_KEY, CONFIG_VALUE, CONFIG_DESC,
+    DATA_TYPE, MIN_VALUE, MAX_VALUE, VALID_VALUES, DEFAULT_VALUE,
+    EDITABLE_YN, USE_YN, REG_USER_ID, REG_DT, UPD_USER_ID, UPD_DT
+) VALUES (
+    'MODEL_CONFIG', 'TRAINING', 'CROSS_VALIDATION_FOLDS', '5', 'K-Fold 교차검증 횟수',
+    'NUMBER', '2', '10', NULL, '5',
+    'Y', 'Y', 'SYSTEM', SYSDATE, 'SYSTEM', SYSDATE
+);
+
+COMMIT;
+
+-- ============================================================
+-- 확인 쿼리
+-- ============================================================
+-- SELECT * FROM TB_CMN_CODE_MAJOR WHERE MAJOR_CODE = 'MODEL_CONFIG';
+-- SELECT * FROM TB_CMN_CODE_MINOR WHERE MAJOR_CODE = 'MODEL_CONFIG';
+-- SELECT * FROM TB_SYS_CONFIG WHERE MAJOR_CODE = 'MODEL_CONFIG' ORDER BY MINOR_CODE, CONFIG_KEY;

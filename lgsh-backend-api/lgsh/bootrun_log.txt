@@ -1,0 +1,41 @@
+
+> Task :compileJava
+C:\Users\hjjmj\OneDrive\πŸ≈¡ »≠∏È\lgsh\lgsh\src\main\java\com\lgsh\credit\person\controller\PersonController.java:38: error: cannot find symbol
+        return personService.getPersonDetail(personId).map(detail -> {
+                                                      ^
+  symbol:   method map((detail)->[...]ll; })
+  location: class ApiResponse<PersonDetailResponse>
+C:\Users\hjjmj\OneDrive\πŸ≈¡ »≠∏È\lgsh\lgsh\src\main\java\com\lgsh\credit\person\service\PersonService.java:132: error: cannot infer type arguments for PageResponse<>
+        return ApiResponse.success(new PageResponse<>(list, page, size, totalCount));
+                                   ^
+Note: C:\Users\hjjmj\OneDrive\πŸ≈¡ »≠∏È\lgsh\lgsh\src\main\java\com\lgsh\credit\person\service\PersonService.java uses unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+2 errors
+
+> Task :compileJava FAILED
+
+[Incubating] Problems report is available at: file:///C:/Users/hjjmj/OneDrive/%EB%B0%94%ED%83%95%20%ED%99%94%EB%A9%B4/lgsh/lgsh/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava'.
+> Compilation failed; see the compiler output below.
+  Note: C:\Users\hjjmj\OneDrive\πŸ≈¡ »≠∏È\lgsh\lgsh\src\main\java\com\lgsh\credit\person\service\PersonService.java uses unchecked or unsafe operations.
+  Note: Recompile with -Xlint:unchecked for details.
+  C:\Users\hjjmj\OneDrive\πŸ≈¡ »≠∏È\lgsh\lgsh\src\main\java\com\lgsh\credit\person\service\PersonService.java:132: error: cannot infer type arguments for PageResponse<>
+          return ApiResponse.success(new PageResponse<>(list, page, size, totalCount));
+                                     ^
+  C:\Users\hjjmj\OneDrive\πŸ≈¡ »≠∏È\lgsh\lgsh\src\main\java\com\lgsh\credit\person\controller\PersonController.java:38: error: cannot find symbol
+          return personService.getPersonDetail(personId).map(detail -> {
+                                                        ^
+    symbol:   method map((detail)->[...]ll; })
+    location: class ApiResponse<PersonDetailResponse>
+  2 errors
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to get full insights.
+
+BUILD FAILED in 3s
+1 actionable task: 1 executed

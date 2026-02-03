@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.lgsh.credit.company.mapper.CompanyMapper">
+
+    <!-- ResultMap 정의 -->
+    <resultMap id="companyMap" type="com.lgsh.credit.company.vo.CompanyVO">
+        <result property="companyId" column="COMPANY_ID"/>
+        <result property="companyNm" column="COMPANY_NM"/>
+        <result property="companyType" column="COMPANY_TYPE"/>
+        <result property="companyTypeNm" column="COMPANY_TYPE_NM"/>
+        <result property="businessNo" column="BUSINESS_NO"/>
+        <result property="ceoNm" column="CEO_NM"/>
+        <result property="telNo" column="TEL_NO"/>
+        <result property="email" column="EMAIL"/>
+        <result property="address" column="ADDRESS"/>
+        <result property="dbConnectionInfo" column="DB_CONNECTION_INFO"/>
+        <result property="serviceUrl" column="SERVICE_URL"/>
+        <result property="contractStartDt" column="CONTRACT_START_DT"/>
+        <result property="contractEndDt" column="CONTRACT_END_DT"/>
+        <result property="contractStatus" column="CONTRACT_STATUS"/>
+        <result property="contractStatusNm" column="CONTRACT_STATUS_NM"/>
+        <result property="useYn" column="USE_YN"/>
+        <result property="regUserId" column="REG_USER_ID"/>
+        <result property="regDt" column="REG_DT"/>
+        <result property="updUserId" column="UPD_USER_ID"/>
+        <result property="updDt" column="UPD_DT"/>
+        <result property="totalCount" column="TOTAL_COUNT"/>
+    </resultMap>
+
+    <!-- ==================== SP 호출 (CRUD) ==================== -->
+
+    <!-- 원청사 목록 조회 (SP 호출) -->
+    <select id="selectCompanyListSP" statementType="CALLABLE" parameterType="map">
+        {CALL SP_COMPANY_GET_LIST(
+            #{keyword, mode=IN, jdbcType=VARCHAR},
+            #{companyType, mode=IN, jdbcType=VARCHAR},
+            #{contractStatus, mode=IN, jdbcType=VARCHAR},
+            #{useYn, mode=IN, jdbcType=VARCHAR},
+            #{page, mode=IN, jdbcType=INTEGER},
+            #{size, mode=IN, jdbcType=INTEGER},
+            #{result, mode=OUT, jdbcType=CURSOR, resultMap=companyMap},
+            #{totalCount, mode=OUT, jdbcType=INTEGER}
+        )}
+    </select>
+
+    <!-- 원청사 상세 조회 (SP 호출) -->
+    <select id="selectCompanyDetailSP" statementType="CALLABLE" parameterType="map">
+        {CALL SP_COMPANY_GET_DETAIL(
+            #{companyId, mode=IN, jdbcType=VARCHAR},
+            #{result, mode=OUT, jdbcType=CURSOR, resultMap=companyMap},
+            #{resultCode, mode=OUT, jdbcType=VARCHAR}
+        )}
+    </select>
+
+    <!-- 원청사 등록 (SP 호출) -->
+    <select id="insertCompany" statementType="CALLABLE" parameterType="map">
+        {CALL SP_COMPANY_INSERT(
+            #{companyId, mode=IN, jdbcType=VARCHAR},
+            #{companyNm, mode=IN, jdbcType=VARCHAR},
+            #{companyType, mode=IN, jdbcType=VARCHAR},
+            #{businessNo, mode=IN, jdbcType=VARCHAR},
+            #{ceoNm, mode=IN, jdbcType=VARCHAR},
+            #{telNo, mode=IN, jdbcType=VARCHAR},
+            #{email, mode=IN, jdbcType=VARCHAR},
+            #{address, mode=IN, jdbcType=VARCHAR},
+            #{dbConnectionInfo, mode=IN, jdbcType=VARCHAR},
+            #{serviceUrl, mode=IN, jdbcType=VARCHAR},
+            #{contractStartDt, mode=IN, jdbcType=VARCHAR},
+            #{contractEndDt, mode=IN, jdbcType=VARCHAR},
+            #{contractStatus, mode=IN, jdbcType=VARCHAR},
+            #{useYn, mode=IN, jdbcType=CHAR},
+            #{regUserId, mode=IN, jdbcType=VARCHAR},
+            #{resultCode, mode=OUT, jdbcType=INTEGER},
+            #{resultMsg, mode=OUT, jdbcType=VARCHAR}
+        )}
+    </select>
+
+    <!-- 원청사 수정 (SP 호출) -->
+    <select id="updateCompany" statementType="CALLABLE" parameterType="map">
+        {CALL SP_COMPANY_UPDATE(
+            #{companyId, mode=IN, jdbcType=VARCHAR},
+            #{companyNm, mode=IN, jdbcType=VARCHAR},
+            #{companyType, mode=IN, jdbcType=VARCHAR},
+            #{businessNo, mode=IN, jdbcType=VARCHAR},
+            #{ceoNm, mode=IN, jdbcType=VARCHAR},
+            #{telNo, mode=IN, jdbcType=VARCHAR},
+            #{email, mode=IN, jdbcType=VARCHAR},
+            #{address, mode=IN, jdbcType=VARCHAR},
+            #{dbConnectionInfo, mode=IN, jdbcType=VARCHAR},
+            #{serviceUrl, mode=IN, jdbcType=VARCHAR},
+            #{contractStartDt, mode=IN, jdbcType=VARCHAR},
+            #{contractEndDt, mode=IN, jdbcType=VARCHAR},
+            #{contractStatus, mode=IN, jdbcType=VARCHAR},
+            #{useYn, mode=IN, jdbcType=CHAR},
+            #{updUserId, mode=IN, jdbcType=VARCHAR},
+            #{resultCode, mode=OUT, jdbcType=INTEGER},
+            #{resultMsg, mode=OUT, jdbcType=VARCHAR}
+        )}
+    </select>
+
+    <!-- 원청사 삭제 (SP 호출) -->
+    <select id="deleteCompany" statementType="CALLABLE" parameterType="map">
+        {CALL SP_COMPANY_DELETE(
+            #{companyId, mode=IN, jdbcType=VARCHAR},
+            #{delUserId, mode=IN, jdbcType=VARCHAR},
+            #{resultCode, mode=OUT, jdbcType=INTEGER},
+            #{resultMsg, mode=OUT, jdbcType=VARCHAR}
+        )}
+    </select>
+
+    <!-- ==================== 직접 SQL (간단 조회용) ==================== -->
+
+    <!-- 목록 조회 (콤보박스용) -->
+    <select id="selectCompanyList" resultMap="companyMap">
+        SELECT
+            COMPANY_ID,
+            COMPANY_NM,
+            COMPANY_TYPE,
+            USE_YN,
+            REG_USER_ID,
+            REG_DT,
+            UPD_USER_ID,
+            UPD_DT
+        FROM TB_COMPANY
+        WHERE 1=1
+        <if test="useYn != null and useYn != ''">
+            AND USE_YN = #{useYn}
+        </if>
+        ORDER BY COMPANY_NM ASC
+    </select>
+
+    <!-- 단건 조회 -->
+    <select id="selectCompany" resultMap="companyMap">
+        SELECT
+            C.COMPANY_ID,
+            C.COMPANY_NM,
+            C.COMPANY_TYPE,
+            (SELECT MINOR_CODE_NM FROM TB_CMN_CODE_MINOR WHERE MAJOR_CODE = 'COMPANY_TYPE' AND MINOR_CODE = C.COMPANY_TYPE AND USE_YN = 'Y') AS COMPANY_TYPE_NM,
+            C.BUSINESS_NO,
+            C.CEO_NM,
+            C.TEL_NO,
+            C.EMAIL,
+            C.ADDRESS,
+            C.DB_CONNECTION_INFO,
+            C.SERVICE_URL,
+            C.CONTRACT_START_DT,
+            C.CONTRACT_END_DT,
+            CASE
+                WHEN C.CONTRACT_START_DT > SYSDATE THEN 'WAITING'
+                WHEN C.CONTRACT_END_DT IS NOT NULL AND C.CONTRACT_END_DT &lt; SYSDATE THEN 'EXPIRED'
+                ELSE 'ACTIVE'
+            END AS CONTRACT_STATUS,
+            C.USE_YN,
+            C.REG_USER_ID,
+            C.REG_DT,
+            C.UPD_USER_ID,
+            C.UPD_DT
+        FROM TB_COMPANY C
+        WHERE C.COMPANY_ID = #{companyId}
+    </select>
+
+    <!-- 원청사 ID 존재 여부 확인 -->
+    <select id="existsByCompanyId" parameterType="string" resultType="boolean">
+        SELECT CASE WHEN COUNT(1) > 0 THEN 1 ELSE 0 END
+        FROM TB_COMPANY
+        WHERE COMPANY_ID = #{companyId}
+    </select>
+
+    <!-- 사업자번호 존재 여부 확인 -->
+    <select id="existsByBusinessNo" parameterType="string" resultType="boolean">
+        SELECT CASE WHEN COUNT(1) > 0 THEN 1 ELSE 0 END
+        FROM TB_COMPANY
+        WHERE BUSINESS_NO = #{businessNo}
+    </select>
+
+    <!-- 사업자번호 존재 여부 확인 (특정 원청사 제외) -->
+    <select id="existsByBusinessNoExcludeCompany" resultType="boolean">
+        SELECT CASE WHEN COUNT(1) > 0 THEN 1 ELSE 0 END
+        FROM TB_COMPANY
+        WHERE BUSINESS_NO = #{businessNo}
+          AND COMPANY_ID != #{excludeCompanyId}
+    </select>
+
+    <!-- 로그인 시 원청사 계약 상태 조회 -->
+    <select id="selectContractStatusForLogin" parameterType="string" resultType="map">
+        SELECT
+            C.COMPANY_ID AS "companyId",
+            C.COMPANY_NM AS "companyNm",
+            C.USE_YN AS "useYn",
+            TO_CHAR(C.CONTRACT_START_DT, 'YYYY-MM-DD') AS "contractStartDt",
+            TO_CHAR(C.CONTRACT_END_DT, 'YYYY-MM-DD') AS "contractEndDt",
+            CASE
+                WHEN C.CONTRACT_END_DT IS NULL THEN 9999
+                ELSE TRUNC(C.CONTRACT_END_DT - SYSDATE)
+            END AS "daysUntilExpiry",
+            CASE
+                WHEN C.USE_YN = 'N' THEN 'INACTIVE'
+                WHEN C.CONTRACT_START_DT > SYSDATE THEN 'NOT_STARTED'
+                WHEN C.CONTRACT_END_DT IS NOT NULL AND C.CONTRACT_END_DT &lt; SYSDATE THEN 'EXPIRED'
+                ELSE 'ACTIVE'
+            END AS "contractStatus"
+        FROM TB_COMPANY C
+        WHERE C.COMPANY_ID = #{companyId}
+    </select>
+
+</mapper>

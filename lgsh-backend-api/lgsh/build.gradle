@@ -1,0 +1,73 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '3.2.3'
+	id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.lgsh'
+version = '0.0.1-SNAPSHOT'
+description = '로지스틱으로 회귀했더니 신용평가 점수 이해가 너무 쉬워!!'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(17)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+    // ---------------------------------------------------------
+    // 1. Spring Boot Starters (버전 명시 X -> 자동 관리)
+    // ---------------------------------------------------------
+    implementation 'org.springframework.boot:spring-boot-starter-web'      // RestTemplate 포함됨
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+    implementation 'org.springframework.boot:spring-boot-starter-aop'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+    implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+
+    // ---------------------------------------------------------
+    // 2. Database & MyBatis
+    // ---------------------------------------------------------
+    // [Oracle] 23c 드라이버 (19c, 21c 호환)
+    runtimeOnly 'com.oracle.database.jdbc:ojdbc11:23.2.0.0'
+    
+    // [MyBatis] Boot 3.2.x와 가장 호환성이 좋은 3.0.3 권장 (3.0.5도 가능하나 안정성 우선)
+    implementation 'org.mybatis.spring.boot:mybatis-spring-boot-starter:3.0.3'
+
+    // ---------------------------------------------------------
+    // 3. Utils & Tools
+    // ---------------------------------------------------------
+    // [Lombok] 컴파일 시점과 애노테이션 처리에 필요
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+    
+    // [DevTools] 개발 환경에서만 동작 (서버 재시작 없이 클래스 로드)
+    developmentOnly 'org.springframework.boot:spring-boot-devtools'
+
+    // ---------------------------------------------------------
+    // 4. JJWT (JSON Web Token) - 0.12.x 이후 설정 주의
+    // ---------------------------------------------------------
+    // 0.13.0 버전은 구현체(Impl)와 JSON 파서(Jackson)를 런타임에 따로 넣어줘야 함
+    implementation 'io.jsonwebtoken:jjwt-api:0.13.0'
+    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.13.0'
+    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.13.0'
+
+    // ---------------------------------------------------------
+    // 5. Test (Junit 5)
+    // ---------------------------------------------------------
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'org.springframework.security:spring-security-test' // 시큐리티 테스트 지원
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}
+// [Clean Code] 소스 코드 인코딩을 UTF-8로 강제하여 한글 깨짐 방지
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
+}
